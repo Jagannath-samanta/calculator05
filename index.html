@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculator</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #5f2c82, #49a09d);
+      display: flex;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+    .calculator {
+      background: #22223b;
+      border-radius: 18px;
+      box-shadow: 0 8px 40px #1a1a2ecc;
+      padding: 30px 25px;
+      width: 320px;
+    }
+    #display {
+      width: 100%;
+      font-size: 2rem;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      border: none;
+      border-radius: 10px;
+      background: #f2e9e4;
+      text-align: right;
+      color: #22223b;
+      user-select: none;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 65px);
+      gap: 15px;
+    }
+    button {
+      font-size: 1.3rem;
+      padding: 18px 0;
+      border: none;
+      border-radius: 10px;
+      background: #4a4e69;
+      color: #f2e9e4;
+      cursor: pointer;
+      transition: background 0.12s ease-in-out;
+      user-select: none;
+    }
+    button.operator {
+      background: #9a8c98;
+      color: #fff;
+    }
+    button.equal {
+      background: #c9ada7;
+      color: #22223b;
+      grid-column: span 2;
+    }
+    button:active {
+      background: #5e548e;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" id="display" disabled />
+    <div class="keys">
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button class="operator" onclick="append('/')">÷</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button class="operator" onclick="append('*')">×</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button class="operator" onclick="append('-')">−</button>
+
+      <button onclick="append('0')">0</button>
+      <button onclick="append('.')">.</button>
+      <button onclick="clearDisplay()">C</button>
+      <button class="operator" onclick="append('+')">+</button>
+
+      <button onclick="backspace()">&#9003;</button>
+      <button class="operator" onclick="append('%')">%</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    let currentInput = '';
+
+    function append(value) {
+      const operators = "+-*/%";
+      // Prevent multiple operators at start or repeated operators
+      if (operators.includes(value)) {
+        if (currentInput === '' || operators.includes(currentInput.slice(-1))) {
+          return;
+        }
+      }
+      // Prevent multiple decimals in current number segment
+      if (value === '.') {
+        // Find last operator index to check for multiple decimals in this number
+        let lastOperatorIndex = -1;
+        for (let i = currentInput.length - 1; i >= 0; i--) {
+          if (operators.includes(currentInput[i])) {
+            lastOperatorIndex = i;
+            break;
+          }
+        }
+        let currentNumber = currentInput.slice(lastOperatorIndex +1);
+        if (currentNumber.includes('.')) {
+          return;
+        }
+      }
+      currentInput += value;
+      display.value = currentInput;
+    }
+
+    function clearDisplay() {
+      currentInput = '';
+      display.value = '';
+    }
+
+    function backspace() {
+      currentInput = currentInput.slice(0, -1);
+      display.value = currentInput;
+    }
+
+    function calculate() {
+      try {
+        if (currentInput === '') return;
+
+        // Replace division and multiplication symbols with JS operators
+        let expression = currentInput.replace(/÷/g, '/').replace(/×/g, '*');
+
+        // Evaluate expression safely
+        let result = Function('"use strict";return (' + expression + ')')();
+
+        // Handle NaN or infinite results
+        if (result === Infinity || result === -Infinity || isNaN(result)) {
+          display.value = 'Error';
+          currentInput = '';
+          return;
+        }
+        display.value = result;
+        currentInput = result.toString();
+      } catch {
+        display.value = 'Error';
+        currentInput = '';
+      }
+    }
+  </script>
+</body>
+</html> 
